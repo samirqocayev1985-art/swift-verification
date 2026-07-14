@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>SWIFT MT103/MT900/MT910 | Completed Settlement</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-dark: #0b0e14;
+            --card-bg: #151921;
+            --accent: #0062ff;
+            --text-main: #e2e8f0;
+            --text-dim: #94a3b8;
+            --success: #00cc88;
+            --warning: #ffb347;
+            --border: #2d3748;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+            align-items: center;
+            background: #000000cc;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 12px;
+            gap: 4px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            color: var(--text-dim);
+            font-size: 20px;
+            padding: 6px 10px;
+            border-radius: 40px;
+            transition: 0.2s;
+            cursor: pointer;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+            background: rgba(0, 98, 255, 0.15);
+        }
+
+        .main-workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at top left, #1a202c, #0b0e14);
+            width: 100%;
+        }
+
+        .top-bar {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(21, 25, 33, 0.9);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .swift-logo-link {
+            display: inline-flex;
+            align-items: center;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+            background: rgba(255,255,255,0.03);
+            padding: 4px 10px;
+            border-radius: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .swift-logo-link img {
+            height: 22px;
+            width: auto;
+            display: block;
+            filter: brightness(0) invert(1);
+        }
+
+        .brand-text {
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: 1px;
+            font-size: 12px;
+        }
+
+        .completed-badge {
+            color: var(--success);
+            font-size: 8px;
+            font-weight: bold;
+            background: #00000055;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .verify-badge {
+            background: linear-gradient(135deg, #0a2a1a, #052010);
+            border: 1px solid var(--success);
+            border-radius: 32px;
+            padding: 3px 10px;
+            font-family: monospace;
+            font-weight: bold;
+            color: var(--success);
+            font-size: 9px;
+        }
+
+        .dashboard-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 16px;
+        }
+
+        /* Üfüqi layout (kompyuter üçün - domiklər yan-yana) */
+        .horizontal-network {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 24px;
+            overflow-x: auto;
+        }
+
+        /* Şaquli layout (telefon üçün - domiklər alt-alta) */
+        .vertical-network {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 24px;
+        }
+
+        /* DOMİK STİLLƏRİ (Ümumi) */
+        .node-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            background: rgba(21, 25, 33, 0.8);
+            padding: 15px;
+            border-radius: 20px;
+            min-width: 120px;
+        }
+
+        .node-icon {
+            width: 55px;
+            height: 55px;
+            background: #0f131c;
+            border: 2px solid var(--success);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 10px;
+            color: var(--success);
+        }
+
+        .node-name {
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .node-city {
+            font-size: 9px;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            color: var(--success);
+            font-weight: bold;
+            font-size: 10px;
+            margin-top: 6px;
+        }
+
+        /* Yan-yana üçün ox/xətt */
+        .connector-horizontal {
+            font-size: 24px;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        /* Alt-alta üçün xətt */
+        .connector-vertical {
+            width: 2px;
+            height: 30px;
+            background: #2d3748;
+            position: relative;
+            margin: 5px auto;
+            overflow: hidden;
+        }
+
+        .line-progress {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, transparent, var(--success), transparent);
+            position: absolute;
+            top: -100%;
+            animation: pulseVertical 1.8s infinite ease-in-out;
+        }
+
+        @keyframes pulseVertical {
+            0% { top: -100%; }
+            100% { top: 100%; }
+        }
+
+        /* Default: kompyuter üçün (yan-yana) */
+        .network-container .vertical-network {
+            display: none;
+        }
+        .network-container .horizontal-network {
+            display: flex;
+        }
+
+        /* Telefon üçün (alt-alta) */
+        @media (max-width: 768px) {
+            .network-container .horizontal-network {
+                display: none;
+            }
+            .network-container .vertical-network {
+                display: flex;
+            }
+            .dashboard-grid {
+                padding: 12px;
+                gap: 16px;
+            }
+            .card {
+                padding: 14px;
+            }
+            .amount-hero {
+                padding: 14px;
+                margin-bottom: 16px;
+            }
+            .amount-val {
+                font-size: 28px;
+            }
+            .field-content {
+                font-size: 12px;
+            }
+            .console {
+                height: 150px;
+                font-size: 10px;
+            }
+            .action-btn {
+                padding: 12px 10px;
+                font-size: 13px;
+            }
+            pre {
+                font-size: 9px;
+            }
+            .node-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 22px;
+            }
+            .node-name {
+                font-size: 10px;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 18px;
+            transition: all 0.2s;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+            width: 100%;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid #2d3748;
+            padding-bottom: 10px;
+        }
+
+        .tag {
+            font-family: 'Courier New', monospace;
+            color: var(--success);
+            font-weight: bold;
+            background: rgba(0, 204, 136, 0.15);
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .label {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .amount-hero {
+            background: linear-gradient(145deg, #1e2530, #151921);
+            padding: 20px 16px;
+            border-radius: 24px;
+            text-align: center;
+            border: 1px solid #3e4b5e;
+            margin-bottom: 20px;
+        }
+
+        .amount-val {
+            font-size: clamp(28px, 8vw, 44px);
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(0,98,255,0.3);
+            letter-spacing: -0.5px;
+        }
+
+        .console {
+            background: #080b10;
+            font-family: 'Consolas', monospace;
+            padding: 12px;
+            border-radius: 14px;
+            height: 180px;
+            overflow-y: auto;
+            font-size: 11px;
+            border: 1px solid var(--border);
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            border-left: 2px solid var(--accent);
+            padding-left: 8px;
+            word-break: break-word;
+            font-size: 10px;
+        }
+
+        .action-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .action-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(12px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 16px;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 22px 18px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 18px;
+            top: 16px;
+            font-size: 26px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.05);
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            background: #00000030;
+            padding: 14px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+
+        .message-text-block {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .mt-badge {
+            background: rgba(0, 98, 255, 0.2);
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-right: 8px;
+            display: inline-block;
+        }
+
+        .field-row {
+            border-left: 2px solid var(--accent);
+            padding-left: 12px;
+            margin-bottom: 12px;
+        }
+
+        .field-title {
+            font-size: 10px;
+            color: var(--accent);
+            font-family: monospace;
+            margin-bottom: 4px;
+        }
+
+        .field-content {
+            font-size: 12px;
+            word-break: break-word;
+            line-height: 1.45;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="sidebar">
+    <div class="nav-item active">🏦</div>
+    <div class="nav-item">📊</div>
+    <div class="nav-item">🔒</div>
+    <div class="nav-item">⚙️</div>
+</nav>
+
+<div class="main-workspace">
+    <header class="top-bar">
+        <div class="logo-section">
+            <a href="https://verify-swift.com/" target="_blank" class="swift-logo-link" id="verifyLogoLink">
+                <img src="https://verify-swift.com/themes/custom/swift_theme/images/swift-logo-new.svg" alt="verify-swift.com" onerror="this.onerror=null; this.style.display='none'; this.nextSibling.style.display='inline-block';">
+                <span style="display:none;">✓</span>
+            </a>
+            <span class="brand-text">SWIFT ALLIANCE</span>
+            <span class="completed-badge">● COMPLETED</span>
+            <div class="verify-badge">✓ www.swift.com</div>
+        </div>
+        <div style="text-align:right">
+            <div style="font-size:9px; color:var(--text-dim)">UETR: b521c716-e8a5-438b-96cc-3e163ac0817c</div>
+            <div style="font-size:11px; font-weight:bold;">28-APR-2026 14:32:18</div>
+        </div>
+    </header>
+
+    <div class="dashboard-grid">
+        <!-- 1. KART: Əsas məlumatlar -->
+        <div class="card">
+            <div class="header-section">
+                <h2 style="font-size:15px;">FIN 103 / 900 / 910 - Credit Transfer</h2>
+                <span class="tag">✓ FULLY COMPLETED & SETTLED</span>
+            </div>
+
+            <div class="amount-hero">
+                <div class="label">:32A: Value Date / Currency / Amount</div>
+                <div class="amount-val">EUR 30,000,000.00</div>
+                <div style="color:var(--text-dim); font-size:11px; margin-top:6px;">
+                    Value Date: <strong>30-APR-2026</strong> | Sent: <strong>28-APR-2026</strong>
+                </div>
+            </div>
+
+            <div class="message-text-block">
+                <div class="field-row"><div class="field-title"><span class="mt-badge">MT103</span> :20: Sender's Reference</div><div class="field-content">DEU17112212C332-280426</div></div>
+                <div class="field-row"><div class="field-title">:23B: Bank Operation Code</div><div class="field-content">CRED</div></div>
+                <div class="field-row"><div class="field-title">:32A: Value Date / Currency / Amount</div><div class="field-content"><strong>30-APR-2026</strong>, EUR, EUR 30,000,000.00</div></div>
+                <div class="field-row"><div class="field-title">:50K: Ordering Customer</div><div class="field-content">/CH4504835000123452002<br>MMG Capital Limited, Bahnhofstrasse 45, 8001 Zurich</div></div>
+                <div class="field-row"><div class="field-title">:52A: Ordering Institution</div><div class="field-content">CRAMCHGGXXX - Banque Cramer & Cie SA, Geneva</div></div>
+                <div class="field-row"><div class="field-title">:56A: Intermediary</div><div class="field-content">DEUTDEFFXXX - Deutsche Bank AG, Frankfurt (COMPLETED)</div></div>
+                <div class="field-row"><div class="field-title">:57A: Beneficiary Bank</div><div class="field-content">UBSWCHZH80A - UBS Switzerland AG, Zurich</div></div>
+                <div class="field-row"><div class="field-title">:59: Beneficiary Customer</div><div class="field-content">/CH9404835000123454860<br>ELEKTROLKA SARL, Rue de la Confédération 15, 1204 Geneva</div></div>
+                <div class="field-row"><div class="field-title">:70: Remittance Info</div><div class="field-content">Payment for Agreement No. AG/SJU-005824</div></div>
+                <div class="field-row"><div class="field-title">:71A: Charges</div><div class="field-content">OUR (Sender pays all charges)</div></div>
+            </div>
+
+            <!-- DOMİKLƏR KONTEYNERİ - kompyuterdə yan-yana, telefonda alt-alta -->
+            <div class="network-container">
+                <!-- Yan-yana (kompyuter) -->
+                <div class="horizontal-network">
+                    <div class="node-item">
+                        <div class="node-icon">🏦</div>
+                        <div class="node-name">CRAMCHGGXXX</div>
+                        <div class="node-city">Banque Cramer, Geneva</div>
+                        <div class="status-completed">✓ COMPLETED</div>
+                    </div>
+                    <div class="connector-horizontal">→</div>
+                    <div class="node-item">
+                        <div class="node-icon">⚙️</div>
+                        <div class="node-name">DEUTDEFFXXX</div>
+                        <div class="node-city">Deutsche Bank, Frankfurt</div>
+                        <div class="status-completed">✓ COMPLETED</div>
+                    </div>
+                    <div class="connector-horizontal">→</div>
+                    <div class="node-item">
+                        <div class="node-icon">🏛️</div>
+                        <div class="node-name">UBSWCHZH80A</div>
+                        <div class="node-city">UBS Switzerland, Zurich</div>
+                        <div class="status-completed">✓ COMPLETED</div>
+                    </div>
+                </div>
+
+                <!-- Alt-alta (telefon) -->
+                <div class="vertical-network">
+                    <div class="node-item">
+                        <div class="node-icon">🏦</div>
+                        <div class="node-name">CRAMCHGGXXX</div>
+                        <div class="node-city">Banque Cramer, Geneva</div>
+                        <div class="status-completed">✓ COMPLETED</div>
+                    </div>
+                    <div class="connector-vertical"><div class="line-progress"></div></div>
+                    <div class="node-item">
+                        <div class="node-icon">⚙️</div>
+                        <div class="node-name">DEUTDEFFXXX</div>
+                        <div class="node-city">Deutsche Bank, Frankfurt</div>
+                        <div class="status-completed">✓ COMPLETED</div>
+                    </div>
+                    <div class="connector-vertical"><div class="line-progress" style="animation-delay:0.6s;"></div></div>
+                    <div class="node-item">
+                        <div class="node-icon">🏛️</div>
+                        <div class="node-name">UBSWCHZH80A</div>
+                        <div class="node-city">UBS Switzerland, Zurich</div>
+                        <div class="status-completed">✓ COMPLETED</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. KART: GPI Tracker / Konsol -->
+        <div class="card">
+            <div class="header-section"><h3 style="font-size:14px;">GPI TRACKER / NETWORK STATUS</h3></div>
+            <div class="console" id="console">
+                <div class="log-entry"><span style="color:var(--text-dim)">[28-APR 14:30:12]</span> MT103 CRAMCHGGXXX → DEUTDEFFXXX ✓</div>
+                <div class="log-entry"><span style="color:var(--text-dim)">[28-APR 14:30:45]</span> DEUTDEFFXXX → UBSWCHZH80A ✓</div>
+                <div class="log-entry"><span style="color:var(--text-dim)">[28-APR 14:31:05]</span> MT900 Debit confirmed ✓</div>
+                <div class="log-entry"><span style="color:var(--success)">[28-APR 14:32:18]</span> STATUS: COMPLETED</div>
+                <div class="log-entry"><span style="color:var(--success)">MT910 Credit confirmed ✓</span></div>
+                <div class="log-entry"><span style="color:var(--accent)">UETR: b521c716-e8a5-438b-96cc-3e163ac0817c</span></div>
+                <div class="log-entry"><span style="color:var(--success)">Charges: OUR | Final settlement done</span></div>
+            </div>
+        </div>
+
+        <!-- 3. KART: SWIFT RAW (AŞAĞIDA) -->
+        <div class="card">
+            <div class="header-section"><h3 style="font-size:14px;">SWIFT RAW (MT103/MT900/MT910) - COMPLETED</h3></div>
+            <pre id="swiftRaw">{1:F21CRAMCHGGAXXX8291722562}
+{2:I103DEUTDEFFXXXN}
+{4:
+:20:DEU17112212C332-280426
+:23B:CRED
+:32A:260430EUR30000000,00
+:50K:/CH4504835000123452002
+MMG Capital Limited, Zurich
+:52A:CRAMCHGGXXX
+:56A:DEUTDEFFXXX
+:57A:UBSWCHZH80A
+:59:/CH9404835000123454860
+ELEKTROLKA SARL, Geneva
+:70:AG/SJU-005824
+:71A:OUR
+-}
+================== MT900 (DEBIT - COMPLETED) ==================
+{1:F01CRAMCHGGAXXX}{2:O9002804261431UBSWCHZH80A}
+:20:DEU17112212C332-280426
+:32A:260428EUR30000000,00
+:72:/SETTLED/ Value Date 30-APR-2026
+================== MT910 (CREDIT - COMPLETED) ==================
+{1:F01UBSWCHZH80A}{2:O9102804261432CRAMCHGGAXXX}
+:20:DEU17112212C332-280426
+:32A:260430EUR30000000,00
+:72:/REC/ Final credit executed.</pre>
+
+            <div class="button-group">
+                <button class="action-btn" onclick="downloadAdvice()">📥 DOWNLOAD MT103/MT900/MT910</button>
+                <button class="action-btn action-outline" onclick="toggleModal('senderModal')">🏦 ORDERING INSTITUTION</button>
+                <button class="action-btn action-outline" onclick="toggleModal('gpiModal')">📍 GPI TRACE / UETR</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODALLAR -->
+<div id="gpiModal" class="modal-overlay" onclick="closeOnOutside(event)">
+    <div class="modal-content">
+        <span class="close-modal" onclick="toggleModal('gpiModal')">&times;</span>
+        <h3 style="color:var(--success); margin-bottom:20px;">✅ GPI TRACE – FULLY SETTLED</h3>
+        <div style="border-left: 2px solid var(--border); padding-left: 20px; font-size: 13px; line-height: 2;">
+            <p><span style="color:var(--success)">✅ CRAMCHGGXXX:</span> COMPLETED</p>
+            <p><span style="color:var(--success)">✅ DEUTDEFFXXX:</span> COMPLETED</p>
+            <p><span style="color:var(--success)">✅ UBSWCHZH80A:</span> COMPLETED – credited to beneficiary</p>
+            <p><strong>UETR:</strong> b521c716-e8a5-438b-96cc-3e163ac0817c</p>
+            <p><strong>Amount:</strong> EUR 30,000,000.00 | Value Date: 30-APR-2026</p>
+            <p><strong>Charges:</strong> OUR | Status: FULL SETTLEMENT</p>
+        </div>
+        <button class="action-btn" style="margin-top:20px;" onclick="downloadVerificationReport()">📄 EXPORT REPORT</button>
+    </div>
+</div>
+
+<div id="senderModal" class="modal-overlay" onclick="closeOnOutside(event)">
+    <div class="modal-content">
+        <span class="close-modal" onclick="toggleModal('senderModal')">&times;</span>
+        <h3 style="color:var(--accent); margin-bottom:16px;">:52A: Ordering Institution</h3>
+        <div style="background:#04070c; padding:18px; border-radius:20px; font-family:monospace; font-size:12px;">
+            <strong>BIC:</strong> CRAMCHGGXXX – Banque Cramer & Cie SA, Geneva<br>
+            <strong>Reference:</strong> DEU17112212C332-280426<br>
+            <strong>Intermediary:</strong> DEUTDEFFXXX (Deutsche Bank)<br>
+            <strong>Beneficiary Bank:</strong> UBSWCHZH80A<br>
+            <strong>Beneficiary:</strong> ELEKTROLKA SARL<br>
+            <strong>Charges:</strong> OUR | Status: COMPLETED ✓
+        </div>
+    </div>
+</div>
+
+<script>
+    function logToConsole(msg, isSuccess) {
+        const consoleEl = document.getElementById('console');
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const div = document.createElement('div');
+        div.className = 'log-entry';
+        div.innerHTML = `<span style="color:var(--text-dim)">[${time}]</span> <span style="color:${isSuccess ? 'var(--success)' : '#e2e8f0'}">${msg}</span>`;
+        consoleEl.appendChild(div);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+        if(consoleEl.children.length > 40) consoleEl.removeChild(consoleEl.firstChild);
+    }
+
+    function toggleModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        const isOpen = modal.style.display === 'flex';
+        modal.style.display = isOpen ? 'none' : 'flex';
+    }
+
+    function downloadAdvice() {
+        const content = document.getElementById('swiftRaw').innerText;
+        const blob = new Blob(["=== SWIFT MT103/MT900/MT910 COMPLETED ===\n" + content], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `SWIFT_Completed_${new Date().toISOString().slice(0,19)}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        logToConsole("Downloaded MT103/MT900/MT910 package", true);
+    }
+
+    function downloadVerificationReport() {
+        const report = `GPI VERIFICATION REPORT - COMPLETED
+UETR: b521c716-e8a5-438b-96cc-3e163ac0817c
+Amount: EUR 30,000,000.00
+Status: FULLY SETTLED
+Routing: CRAMCHGGXXX → DEUTDEFFXXX → UBSWCHZH80A
+Value Date: 30-APR-2026
+Charges: OUR`;
+        const blob = new Blob([report], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'GPI_Report_Completed.pdf';
+        a.click();
+        URL.revokeObjectURL(url);
+        logToConsole("GPI verification report downloaded", true);
+    }
+
+    function closeOnOutside(e) {
+        if (e.target.classList.contains('modal-overlay')) e.target.style.display = 'none';
+    }
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    window.addEventListener('load', () => {
+        logToConsole("SWIFT Alliance Ready | Status: COMPLETED", true);
+        logToConsole("All nodes settled: CRAMCHGGXXX → DEUTDEFFXXX → UBSWCHZH80A", true);
+    });
+</script>
+</body>
+</html>

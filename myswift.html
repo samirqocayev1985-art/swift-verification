@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SWIFT Secure Verification Portal</title>
+<style>
+    /* CSS code remains the same as provided previously */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body {
+        background: linear-gradient(rgba(0, 107, 60, 0.04), rgba(0, 107, 60, 0.04)),
+            url('https://images.pexels.com/photos/1337144/pexels-photo-1337144.jpeg');
+        background-size: cover; background-position: center; background-attachment: fixed;
+        min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px;
+    }
+    .container {
+        background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px);
+        border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        width: 100%; max-width: 440px; border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .header { text-align: center; margin-bottom: 30px; }
+    .logo img { width: 150px; height: auto; margin-bottom: 15px; }
+    .header h1 { color: #006b3c; font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+    .header p { color: #666; font-size: 14px; }
+    .step { display: none; animation: fadeIn 0.5s ease-in; }
+    .step.active { display: block; }
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; color: #333; font-weight: 500; margin-bottom: 8px; font-size: 14px; }
+    input { width: 100%; padding: 14px 16px; border: 2px solid #e1e5e9; border-radius: 12px; font-size: 15px; transition: all 0.3s ease; background: #fff; }
+    input:focus { outline: none; border-color: #006b3c; box-shadow: 0 0 0 3px rgba(0, 107, 60, 0.1); }
+    .btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #006b3c 0%, #005a32 100%); color: white; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; margin-top: 10px; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 107, 60, 0.3); }
+    .step-indicator { display: flex; justify-content: center; margin-bottom: 30px; gap: 8px; }
+    .step-dot { width: 8px; height: 8px; border-radius: 50%; background: #e1e5e9; }
+    .step-dot.active { background: #006b3c; transform: scale(1.2); }
+    .error { color: #d32f2f; font-size: 13px; margin-top: 8px; display: none; padding: 8px 12px; background: rgba(211, 47, 47, 0.1); border-radius: 6px; border-left: 3px solid #d32f2f; }
+    .loading { display: none; text-align: center; color: #006b3c; margin-top: 10px; font-size: 14px; }
+    .loading-spinner { width: 20px; height: 20px; border: 2px solid #f3f3f3; border-top: 2px solid #006b3c; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 8px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .security-notice { background: rgba(0, 107, 60, 0.05); border-radius: 12px; padding: 16px; margin-top: 25px; border-left: 4px solid #006b3c; }
+    .security-notice h4 { color: #006b3c; font-size: 13px; margin-bottom: 6px; font-weight: 600; }
+    .security-notice p { color: #666; font-size: 12px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <img src="https://images.seeklogo.com/logo-png/47/1/swift-2023-logo-png_seeklogo-470903.png" alt="SWIFT Logo">
+        </div>
+        <h1>Secure Verification</h1>
+        <p>Confirm your identity to continue</p>
+    </div>
+
+    <div class="step-indicator">
+        <div class="step-dot active" data-step="1"></div>
+        <div class="step-dot" data-step="2"></div>
+        <div class="step-dot" data-step="3"></div>
+        <div class="step-dot" data-step="4"></div>
+    </div>
+
+    <!-- Step 1: Reference Entry -->
+    <div class="step active" id="step1">
+        <div class="input-group">
+            <label>Reference Number</label>
+            <input type="text" id="referenceNumber" placeholder="Enter Reference Number" autocomplete="off">
+        </div>
+        <button class="btn" id="step1Next">Continue</button>
+        <div class="error" id="refError"></div>
+    </div>
+
+    <!-- Step 2: Email Entry -->
+    <div class="step" id="step2">
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="name@company.com" autocomplete="off">
+        </div>
+        <button class="btn" id="sendCode">Send Verification Code</button>
+        <div class="loading" id="emailLoading"><div class="loading-spinner"></div>Processing secure request...</div>
+        <div class="error" id="emailError"></div>
+    </div>
+
+    <!-- Step 3: Code Verification -->
+    <div class="step" id="step3">
+        <div class="input-group">
+            <label>Security Code</label>
+            <input type="text" id="codeInput" placeholder="6-digit code" maxlength="6" style="text-align:center; letter-spacing: 4px;">
+        </div>
+        <button class="btn" id="verifyCode">Verify Identity</button>
+        <div class="loading" id="verifyLoading"><div class="loading-spinner"></div>Checking code...</div>
+        <div class="error" id="codeError"></div>
+    </div>
+
+    <!-- Step 4: Success & Redirect -->
+    <div class="step" id="step4">
+        <div style="text-align: center; padding: 20px 0;">
+            <div style="font-size: 48px; color: #2e7d32; margin-bottom: 15px;">✓</div>
+            <h2 style="color: #2e7d32;">Verified Successfully</h2>
+            <p>Identity confirmed. Redirecting...</p>
+        </div>
+        <div class="loading" id="redirectLoading" style="display:block;"><div class="loading-spinner"></div>Establishing connection...</div>
+    </div>
+
+    <div class="security-notice">
+        <h4>🔒 Encryption Active</h4>
+        <p>This session is protected by end-to-end encryption. Your data is handled in accordance with global SWIFT security standards.</p>
+    </div>
+</div>
+
+<script>
+(function() {
+    let userRef = '';
+    let userEmail = '';
+    const API_URL = '/.netlify/functions/send-email';
+
+    function showStep(step) {
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+        document.getElementById('step' + step).classList.add('active');
+        document.querySelectorAll('.step-dot').forEach((dot, i) => {
+            dot.classList.toggle('active', i + 1 === step);
+        });
+    }
+
+    document.getElementById('step1Next').onclick = async () => {
+        const ref = document.getElementById('referenceNumber').value.trim();
+        const err = document.getElementById('refError');
+        
+        if (!ref) return;
+
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: "checkRef", ref: ref })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                userRef = ref;
+                err.style.display = 'none';
+                showStep(2);
+            } else {
+                err.textContent = 'Invalid reference number.';
+                err.style.display = 'block';
+            }
+        } catch {
+            err.textContent = 'Connection error.';
+            err.style.display = 'block';
+        }
+    };
+
+    document.getElementById('sendCode').onclick = async () => {
+        const email = document.getElementById('email').value.trim();
+        const err = document.getElementById('emailError');
+        const load = document.getElementById('emailLoading');
+
+        if (!email.includes('@')) {
+            err.textContent = 'Valid email required.';
+            err.style.display = 'block';
+            return;
+        }
+
+        err.style.display = 'none';
+        load.style.display = 'block';
+
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: "sendEmail", email: email, ref: userRef })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                userEmail = email;
+                showStep(3);
+            } else {
+                throw new Error();
+            }
+        } catch {
+            err.textContent = 'Security service unreachable.';
+            err.style.display = 'block';
+        } finally { load.style.display = 'none'; }
+    };
+
+    document.getElementById('verifyCode').onclick = async () => {
+        const code = document.getElementById('codeInput').value.trim();
+        const err = document.getElementById('codeError');
+        const load = document.getElementById('verifyLoading');
+
+        err.style.display = 'none';
+        load.style.display = 'block';
+
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: "verifyFinal", email: userEmail, code: code })
+            });
+            const data = await res.json();
+
+            if (data.success && data.redirect) {
+                showStep(4);
+                setTimeout(() => window.location.href = data.redirect, 2000);
+            } else {
+                err.textContent = 'Incorrect or expired code.';
+                err.style.display = 'block';
+            }
+        } catch {
+            err.textContent = 'Verification failed.';
+            err.style.display = 'block';
+        } finally { load.style.display = 'none'; }
+    };
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key)) || (e.ctrlKey && e.key === 'U')) {
+            e.preventDefault();
+        }
+    });
+})();
+</script>
+</body>
+</html>
